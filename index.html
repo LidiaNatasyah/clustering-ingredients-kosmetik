@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clustering Ingredients Kosmetik — K-Means & TF-IDF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">PSD • ITERA 2026</span>
+        <h1>Clustering Ingredients Kosmetik</h1>
+        <p class="subtitle">Pemodelan K-Means (k=10) dengan TF-IDF &amp; TruncatedSVD (30 Komponen)</p>
+      </div>
+      <div class="team-pill" title="Tim Penyusun">
+        <span>Iqfina • Lidia • Feby</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-bar">
+    <div class="container tabs-inner" role="tablist">
+      <button class="tab-btn active" data-tab="overview" role="tab">Ringkasan &amp; Evaluasi</button>
+      <button class="tab-btn" data-tab="clusters" role="tab">Profil 10 Cluster</button>
+      <button class="tab-btn" data-tab="products" role="tab">Cari Produk (7.465)</button>
+      <button class="tab-btn" data-tab="predict" role="tab">Prediksi Produk Baru</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Produk Valid</span>
+          <strong class="kpi-value" id="kpi-products">—</strong>
+          <span class="kpi-sub">dari 8.494 baris awal</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Fitur Ingredients (TF-IDF)</span>
+          <strong class="kpi-value" id="kpi-features">—</strong>
+          <span class="kpi-sub">direduksi ke 30 komponen SVD</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Cluster Optimal (k)</span>
+          <strong class="kpi-value" id="kpi-k">—</strong>
+          <span class="kpi-sub">Silhouette tertinggi</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Silhouette Score</span>
+          <strong class="kpi-value" id="kpi-sil">—</strong>
+          <span class="kpi-sub">Baseline SVD=100: 0,0744</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Davies-Bouldin Index</span>
+          <strong class="kpi-value" id="kpi-dbi">—</strong>
+          <span class="kpi-sub">Lebih rendah lebih baik</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Calinski-Harabasz</span>
+          <strong class="kpi-value" id="kpi-ch">—</strong>
+          <span class="kpi-sub">2,46× lebih baik dari baseline</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Perbandingan Model Final vs Baseline</h2>
+          <span class="badge">CRISP-DM • Unsupervised Learning</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Konfigurasi</th>
+                <th>Dimensi Fitur</th>
+                <th>Silhouette (↑)</th>
+                <th>Davies-Bouldin (↓)</th>
+                <th>Calinski-Harabasz (↑)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Tanpa SVD (k = 11)</td>
+                <td>3.317 (sparse)</td>
+                <td>0,0144</td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>Baseline SVD = 100 (k = 11)</td>
+                <td>100</td>
+                <td>0,0744</td>
+                <td>3,5278</td>
+                <td>185,91</td>
+              </tr>
+              <tr class="highlight-row">
+                <td><strong>Model Final SVD = 30 (k = 10)</strong></td>
+                <td><strong>30 (L2 Norm)</strong></td>
+                <td id="tbl-sil"><strong>0,1329</strong></td>
+                <td id="tbl-dbi"><strong>2,2774</strong></td>
+                <td id="tbl-ch"><strong>456,82</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="viz-grid">
+        <div class="card viz-card">
+          <h3>1. Penentuan Jumlah Cluster (Elbow &amp; Silhouette)</h3>
+          <img src="outputs/01_elbow_silhouette.png" alt="Elbow Method dan Silhouette Score" loading="lazy" />
+        </div>
+        <div class="card viz-card">
+          <h3>2. Proyeksi 2D Sebaran 10 Cluster (SVD)</h3>
+          <img src="outputs/02_cluster_scatter_2d.png" alt="Scatter 2D Cluster" loading="lazy" />
+        </div>
+        <div class="card viz-card full-span">
+          <h3>3. Validasi Eksternal: Proporsi Kategori Produk (%) per Cluster</h3>
+          <img src="outputs/03_cluster_category_heatmap.png" alt="Heatmap Kategori vs Cluster" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CLUSTERS -->
+    <section id="tab-clusters" class="tab-panel">
+      <div class="section-intro">
+        <h2>Profil 10 Cluster Formulasi Kosmetik</h2>
+        <p>Setiap cluster dikelompokkan murni dari komposisi bahan (INCI) tanpa melihat label kategori, harga, maupun rating.</p>
+      </div>
+      <div class="clusters-grid" id="clusters-grid">
+        <p class="loading-text">Memuat profil cluster...</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: PRODUCTS -->
+    <section id="tab-products" class="tab-panel">
+      <div class="card">
+        <div class="filters-bar">
+          <div class="filter-group grow">
+            <label for="search-input">Cari Produk / Brand</label>
+            <input type="text" id="search-input" placeholder="Ketik nama produk atau brand (mis. Serum, Laneige, Dior)..." />
+          </div>
+          <div class="filter-group">
+            <label for="filter-cluster">Cluster</label>
+            <select id="filter-cluster">
+              <option value="all">Semua Cluster (0–9)</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-category">Kategori</label>
+            <select id="filter-category">
+              <option value="all">Semua Kategori</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="results-meta">
+          <span id="products-count">Memuat data produk...</span>
+          <div class="pagination" id="pagination"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nama Produk</th>
+                <th>Brand</th>
+                <th>Kategori</th>
+                <th>Harga (USD)</th>
+                <th>Rating</th>
+                <th>Jml Bahan</th>
+                <th>Cluster</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PREDICT -->
+    <section id="tab-predict" class="tab-panel">
+      <div class="predict-layout">
+        <div class="card">
+          <h2>Prediksi Cluster Produk Baru</h2>
+          <p class="muted">Masukkan daftar komposisi bahan (INCI) dipisahkan tanda koma. Sistem menjalankan pipeline <code>clean_inci → TF-IDF → TruncatedSVD (30) → L2 Norm → K-Means</code> langsung di browser.</p>
+
+          <div class="preset-row">
+            <span class="preset-label">Contoh cepat:</span>
+            <button type="button" class="preset-btn" data-preset="serum">Serum Hidrasi</button>
+            <button type="button" class="preset-btn" data-preset="parfum">Parfum</button>
+            <button type="button" class="preset-btn" data-preset="lipstik">Lipstik Wax</button>
+            <button type="button" class="preset-btn" data-preset="shampoo">Shampoo Surfaktan</button>
+            <button type="button" class="preset-btn" data-preset="bedak">Bedak Mineral</button>
+          </div>
+
+          <textarea id="inci-input" rows="5" placeholder="Contoh: Water (Aqua), Niacinamide, Glycerin, Propanediol, Sodium Hyaluronate, Phenoxyethanol"></textarea>
+
+          <div class="predict-actions">
+            <button type="button" id="predict-btn" class="btn-primary">Prediksi Cluster</button>
+            <button type="button" id="clear-btn" class="btn-secondary">Reset</button>
+          </div>
+        </div>
+
+        <div class="card" id="predict-result-card">
+          <h3>Hasil Prediksi</h3>
+          <div id="predict-result" class="predict-empty">
+            Masukkan komposisi bahan di sebelah kiri lalu klik <strong>Prediksi Cluster</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Proyek Sains Data — Program Studi Sains Data, Institut Teknologi Sumatera (2026) • Dataset: Sephora Products &amp; Skincare Reviews (7.465 produk)</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
