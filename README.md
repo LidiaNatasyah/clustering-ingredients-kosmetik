@@ -2,6 +2,13 @@
 
 Proyek Sains Data — Program Studi Sains Data, Institut Teknologi Sumatera (2026).
 
+**Website Demo:** https://clustering-ingredients-kosmetik.vercel.app/
+
+## Tim Penyusun
+- **Iqfina Haula Halika** (123450076)
+- **Lidia Natasyah Marpaung** (123450015)
+- **Feby Wulandari** (123450042)
+
 ## Ringkasan Model
 - **Dataset:** Sephora Products and Skincare Reviews (`product_info.csv` → 7.465 produk valid)
 - **Preprocessing:** Parsing daftar INCI, penghapusan noise, tokenisasi bahan utuh (`sodium_hyaluronate`)
@@ -15,10 +22,3 @@ Proyek Sains Data — Program Studi Sains Data, Institut Teknologi Sumatera (202
 - `index.html`, `styles.css`, `app.js` — Dashboard web interaktif & fitur prediksi cluster (`predict_ingredient_cluster`)
 - `data/` — Data JSON ringkas & bobot model untuk dashboard web
 - `outputs/` — Grafik hasil evaluasi & file CSV (`cluster_profiles.csv`, `product_clustered.csv`)
-- `vercel.json` — Konfigurasi deployment statis ke Vercel
-
-## Cara Deploy ke Vercel (Gratis)
-1. Upload seluruh isi folder ini ke repository **GitHub**.
-2. Buka [vercel.com](https://vercel.com), login menggunakan akun GitHub.
-3. Klik **Add New Project** → pilih repository GitHub ini → klik **Deploy**.
-4. Website langsung aktif di domain `https://<nama-project>.vercel.app`.
