@@ -1,4 +1,4 @@
-# Pemodelan Clustering Ingredients Kosmetik (K-Means & TF-IDF)
+# KLASTERISASI EKSTRAKSI INGREDIENTS KOSMTEIK MENGGUNAKAN PENDEKATAN K-MEANS
 
 Proyek Sains Data — Program Studi Sains Data, Institut Teknologi Sumatera (2026).
 
